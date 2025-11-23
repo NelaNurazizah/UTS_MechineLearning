@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Hasil Prediksi</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { color: #004d99; text-align: center; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 30px; }
+        .result-box { text-align: center; padding: 20px; border-radius: 8px; margin: 20px 0; font-size: 24px; font-weight: bold; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .graph-container { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 20px; margin-top: 20px; }
+        .graph-item { flex: 1 1 45%; min-width: 400px; max-width: 550px; border: 1px solid #ccc; padding: 15px; border-radius: 8px; }
+        .graph-item img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+        .back-button { display: block; width: 200px; margin: 30px auto; text-align: center; background-color: #6c757d; color: white; padding: 10px 15px; border-radius: 4px; text-decoration: none; }
+        .back-button:hover { background-color: #5a6268; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Hasil Prediksi Penerbangan</h1>
+
+    {% if prediction_mode == 'manual' %}
+        <h2>Hasil Prediksi Tunggal</h2>
+        <div class="result-box {% if result_text == 'TUNDA' %}warning{% else %}success{% endif %}">
+            Prediksi: **{{ result_text }}**
+            <p style="font-size: 18px; font-weight: normal; margin-top: 10px;">Probabilitas Keterlambatan: {{ probability }}</p>
+        </div>
+    {% elif prediction_mode == 'dataset' %}
+        <h2>Analisis Dataset</h2>
+        <div class="result-box success">
+            Akurasi Model pada Dataset Uji: **{{ accuracy }}**
+            <p style="font-size: 18px; font-weight: normal; margin-top: 10px;">
+                Total Baris Diprediksi: {{ total_rows }} | Diprediksi Tunda: {{ delay_count }}
+            </p>
+        </div>
+
+        <div class="graph-container">
+            <div class="graph-item">
+                <h3>Kurva ROC (Area Under Curve: {{ auc_value }})</h3>
+                <img src="data:image/png;base64,{{ roc_plot }}" alt="ROC Curve">
+            </div>
+
+            <div class="graph-item">
+                <h3>Confusion Matrix</h3>
+                <img src="data:image/png;base64,{{ conf_matrix_plot }}" alt="Confusion Matrix">
+                
+                {% if cm_data %}
+                <table>
+                    <tr>
+                        <th></th>
+                        <th>Prediksi TIDAK TUNDA (0)</th>
+                        <th>Prediksi TUNDA (1)</th>
+                    </tr>
+                    <tr>
+                        <th>Aktual TIDAK TUNDA (0)</th>
+                        <td style="background-color: #d4edda;">{{ cm_data[0][0] }} (True Negatives)</td>
+                        <td style="background-color: #f8d7da;">{{ cm_data[0][1] }} (False Positives)</td>
+                    </tr>
+                    <tr>
+                        <th>Aktual TUNDA (1)</th>
+                        <td style="background-color: #f8d7da;">{{ cm_data[1][0] }} (False Negatives)</td>
+                        <td style="background-color: #d4edda;">{{ cm_data[1][1] }} (True Positives)</td>
+                    </tr>
+                </table>
+                {% endif %}
+            </div>
+            
+            <div class="graph-item" style="flex-grow: 1;">
+                <h3>Feature Importance (Top 10)</h3>
+                <img src="data:image/png;base64,{{ feature_importance_plot }}" alt="Feature Importance">
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="back-button">Kembali ke Halaman Utama</a>
+</body>
+</html>
